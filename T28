@@ -1,0 +1,56 @@
+<script>
+    // 1. TỰ ĐỘNG TẢI DỮ LIỆU CŨ KHI MỞ WEB
+    window.onload = function() {
+        if(localStorage.getItem('financialData')) {
+            const data = JSON.parse(localStorage.getItem('financialData'));
+            document.getElementById('dcds-val').value = data.dcds;
+            document.getElementById('fpt-val').value = data.fpt;
+            document.getElementById('mbb-val').value = data.mbb;
+            document.getElementById('expense-list').innerHTML = data.expenses;
+            calculateRealistic();
+        }
+    }
+
+    // 2. TÍNH TOÁN & LƯU LẠI
+    function calculateRealistic() {
+        const dcds = parseFloat(document.getElementById('dcds-val').value) || 0;
+        const fpt = parseFloat(document.getElementById('fpt-val').value) || 0;
+        const mbb = parseFloat(document.getElementById('mbb-val').value) || 0;
+
+        // Lưu vào bộ nhớ máy tính
+        const dataToSave = {
+            dcds: dcds, fpt: fpt, mbb: mbb,
+            expenses: document.getElementById('expense-list').innerHTML
+        };
+        localStorage.setItem('financialData', JSON.stringify(dataToSave));
+
+        // Công thức t28 + 3 nguyên tắc nghiệt ngã (khấu trừ ~6%)
+        const realisticTotal = (dcds + fpt + mbb) * 0.94; 
+        document.getElementById('total-forecast').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(realisticTotal);
+    }
+
+    // 3. THÊM CHI TIÊU VÀ LƯU
+    function addExpense() {
+        const name = document.getElementById('exp-name').value;
+        const amount = document.getElementById('exp-amount').value;
+        if(!name || !amount) return;
+
+        const list = document.getElementById('expense-list');
+        const item = `
+            <div class="flex justify-between items-center p-3 hover:bg-gray-50 rounded-xl transition border-b border-gray-50">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-shopping-cart text-xs"></i></div>
+                    <div>
+                        <p class="font-bold text-gray-700 text-sm">${name}</p>
+                        <p class="text-xs text-gray-400">Vừa xong</p>
+                    </div>
+                </div>
+                <span class="font-bold text-red-500">- ${parseInt(amount).toLocaleString('vi-VN')}đ</span>
+            </div>
+        `;
+        list.insertAdjacentHTML('afterbegin', item);
+        document.getElementById('exp-name').value = '';
+        document.getElementById('exp-amount').value = '';
+        calculateRealistic(); // Gọi lại để lưu danh sách mới
+    }
+</script>
